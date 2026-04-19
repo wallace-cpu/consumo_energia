@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>EnergyGuard — Sistema Antifraude Digital</title>
+<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+</head>
+<body>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <polyline points="1,13 5,7 9,10 13,4 17,6" stroke="#00dcb4" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="9" cy="10" r="1.5" fill="#00dcb4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-text">ENERGY<span style="color:var(--text2)">GUARD</span></div>
+        <div class="logo-sub">Sistema Antifraude Digital v3.2</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="live-badge"><span class="dot-pulse"></span> AO VIVO</div>
+      <div class="time-display" id="clock">--:--:--</div>
+    </div>
+  </header>
+
+  <!-- METRICS -->
+  <div class="metrics-row">
+    <div class="metric-card">
+      <div class="metric-label">Consumo Total Hoje</div>
+      <div class="metric-value teal" id="m-total">24.7</div>
+      <div class="metric-sub">MWh — atualizado agora</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Relógios Monitorados</div>
+      <div class="metric-value">128</div>
+      <div class="metric-sub">100% online</div>
+    </div>
+    <div class="metric-card amber">
+      <div class="metric-label">Alertas Ativos</div>
+      <div class="metric-value amber" id="m-alerts">3</div>
+      <div class="metric-sub">↑1 desde ontem</div>
+    </div>
+    <div class="metric-card red">
+      <div class="metric-label">Suspeitos de Fraude</div>
+      <div class="metric-value red" id="m-fraud">2</div>
+      <div class="metric-sub">Em investigação</div>
+    </div>
+    <div class="metric-card green">
+      <div class="metric-label">Economia Recuperada</div>
+      <div class="metric-value green">R$4.280</div>
+      <div class="metric-sub">Este mês</div>
+    </div>
+  </div>
+
+  <!-- PIPELINE -->
+  <div class="pipeline">
+    <div class="pipe-step"><div class="pipe-icon">📡</div><div class="pipe-label">Leitura</div></div>
+    <div class="pipe-step"><div class="pipe-icon">🧮</div><div class="pipe-label">Análise</div></div>
+    <div class="pipe-step"><div class="pipe-icon">🤖</div><div class="pipe-label">Modelo ML</div></div>
+    <div class="pipe-step"><div class="pipe-icon">⚡</div><div class="pipe-label">Score Risco</div></div>
+    <div class="pipe-step"><div class="pipe-icon">🚨</div><div class="pipe-label">Alerta</div></div>
+    <div class="pipe-step"><div class="pipe-icon">🔍</div><div class="pipe-label">Fiscalização</div></div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs-bar">
+    <button class="tab-btn active" onclick="showTab('visao', this)">Visão Geral</button>
+    <button class="tab-btn" onclick="showTab('relogios', this)">Relógios</button>
+    <button class="tab-btn" onclick="showTab('fraude', this)">Análise de Fraude</button>
+    <button class="tab-btn" onclick="showTab('historico', this)">Histórico</button>
+  </div>
+
+  <!-- PANEL: VISÃO GERAL -->
+  <div class="panel active" id="panel-visao">
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Consumo por hora — hoje (MWh)</div>
+        <div class="chart-box">
+          <canvas id="chartHora" aria-label="Consumo de energia por hora hoje"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Relógios por status</div>
+        <div class="chart-box" style="height:160px;max-width:260px;margin:10px auto 0;">
+          <canvas id="chartStatus" aria-label="Distribuição de status dos relógios"></canvas>
+        </div>
+        <div style="display:flex;gap:16px;justify-content:center;margin-top:10px;flex-wrap:wrap;">
+          <span style="font-family:var(--font-mono);font-size:10px;color:var(--green);display:flex;align-items:center;gap:5px;"><span style="width:8px;height:8px;background:var(--green);border-radius:2px;display:inline-block;"></span>Normal 112</span>
+          <span style="font-family:var(--font-mono);font-size:10px;color:var(--amber);display:flex;align-items:center;gap:5px;"><span style="width:8px;height:8px;background:var(--amber);border-radius:2px;display:inline-block;"></span>Atenção 10</span>
+          <span style="font-family:var(--font-mono);font-size:10px;color:var(--red);display:flex;align-items:center;gap:5px;"><span style="width:8px;height:8px;background:var(--red);border-radius:2px;display:inline-block;"></span>Alerta 6</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <div class="section-title">Alertas Recentes</div>
+    </div>
+
+    <div class="alerts-list">
+      <div class="alert-item crit">
+        <div class="alert-icon">⚠</div>
+        <div class="alert-body">
+          <div class="alert-title">Consumo anômalo — Relógio #MC-047</div>
+          <div class="alert-desc">Consumo 340% acima da média histórica. Possível derivação ilegal de energia. Score de risco: 94/100.</div>
+        </div>
+        <div class="alert-time">08:42</div>
+      </div>
+      <div class="alert-item crit">
+        <div class="alert-icon">⚠</div>
+        <div class="alert-body">
+          <div class="alert-title">Sinal de pulso ausente — Relógio #MC-093</div>
+          <div class="alert-desc">Comunicação interrompida há 2h17min. Suspeita de violação física do equipamento.</div>
+        </div>
+        <div class="alert-time">07:15</div>
+      </div>
+      <div class="alert-item warn">
+        <div class="alert-icon">!</div>
+        <div class="alert-body">
+          <div class="alert-title">Padrão irregular noturno — Relógio #MC-112</div>
+          <div class="alert-desc">Consumo elevado entre 00h–04h, fora do padrão residencial. Score de risco: 78/100.</div>
+        </div>
+        <div class="alert-time">04:31</div>
+      </div>
+      <div class="alert-item info">
+        <div class="alert-icon">i</div>
+        <div class="alert-body">
+          <div class="alert-title">Firmware atualizado — 14 relógios</div>
+          <div class="alert-desc">Atualização com assinatura digital v3.2.1 concluída. Criptografia renovada em todos os dispositivos.</div>
+        </div>
+        <div class="alert-time">06:00</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL: RELÓGIOS -->
+  <div class="panel" id="panel-relogios">
+    <div class="sim-bar">
+      <div class="sim-label">Simulação ao vivo:</div>
+      <button class="btn" id="btn-sim" onclick="toggleSim()">▶ Iniciar</button>
+      <div class="sim-label" style="color:var(--text3)">Atualiza leituras a cada 2s</div>
+      <div style="flex:1"></div>
+      <div class="sim-label" id="sim-status" style="color:var(--teal)">Parado</div>
+    </div>
+
+    <div class="progress-line"><div class="progress-fill" id="prog-fill"></div></div>
+
+    <div class="section-head">
+      <div class="section-title">Leituras em destaque</div>
+    </div>
+
+    <div class="meters-grid" id="meters-grid"></div>
+
+    <div class="section-head" style="margin-top:4px;">
+      <div class="section-title">Tabela Completa</div>
+    </div>
+
+    <div class="card" style="padding:0;">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Local</th>
+              <th>Leitura (kWh)</th>
+              <th>Var. 24h</th>
+              <th>Score Risco</th>
+              <th>Status</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL: FRAUDE -->
+  <div class="panel" id="panel-fraude">
+    <div class="fraud-grid">
+      <div class="fraud-metric">
+        <div class="fraud-metric-label">Casos Suspeitos (30d)</div>
+        <div class="fraud-metric-val" style="color:var(--red)">7</div>
+        <div class="fraud-metric-sub">+2 esta semana</div>
+      </div>
+      <div class="fraud-metric">
+        <div class="fraud-metric-label">Em Investigação</div>
+        <div class="fraud-metric-val" style="color:var(--amber)">2</div>
+        <div class="fraud-metric-sub">Fiscal agendado</div>
+      </div>
+      <div class="fraud-metric">
+        <div class="fraud-metric-label">Fraudes Confirmadas</div>
+        <div class="fraud-metric-val">3</div>
+        <div class="fraud-metric-sub">Este trimestre</div>
+      </div>
+      <div class="fraud-metric">
+        <div class="fraud-metric-label">Energia Recuperada</div>
+        <div class="fraud-metric-val" style="color:var(--green)">R$18.4k</div>
+        <div class="fraud-metric-sub">Não faturada</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Distribuição de score de risco</div>
+        <div style="margin:10px 0 6px;">
+          <div class="risk-dist">
+            <div class="risk-seg" style="flex:5;background:var(--green-dim);color:var(--green);">Baixo 80%</div>
+            <div class="risk-seg" style="flex:1.5;background:var(--amber-dim);color:var(--amber);">Med 12%</div>
+            <div class="risk-seg" style="flex:0.5;background:var(--red-dim);color:var(--red);">Alt</div>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="chartFraude" aria-label="Distribuição de scores de risco de fraude"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Tipos de fraude detectados</div>
+        <div style="margin-top:6px;">
+          <table>
+            <thead><tr><th>Tipo</th><th>Casos</th><th>Impacto</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>Derivação antes do medidor</td>
+                <td class="td-mono" style="color:var(--red)">2</td>
+                <td class="td-mono" style="color:var(--red)">R$8.200</td>
+              </tr>
+              <tr>
+                <td>Inversão de fases</td>
+                <td class="td-mono" style="color:var(--amber)">1</td>
+                <td class="td-mono" style="color:var(--amber)">R$3.100</td>
+              </tr>
+              <tr>
+                <td>Interrupção de comunicação</td>
+                <td class="td-mono" style="color:var(--amber)">2</td>
+                <td class="td-mono" style="color:var(--amber)">R$4.600</td>
+              </tr>
+              <tr>
+                <td>Manipulação de firmware</td>
+                <td class="td-mono" style="color:var(--red)">1</td>
+                <td class="td-mono" style="color:var(--red)">R$2.500</td>
+              </tr>
+              <tr>
+                <td>Ligação direta não autorizada</td>
+                <td class="td-mono" style="color:var(--text3)">1</td>
+                <td class="td-mono" style="color:var(--text3)">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Métodos de detecção ativos</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px;">
+        <div style="padding:12px;background:var(--bg3);border-radius:var(--radius);border:1px solid var(--border);">
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--teal);margin-bottom:5px;">01 / PADRÃO COMPORTAMENTAL</div>
+          <div style="font-size:12px;color:var(--text2);">Desvio do histórico individual de cada relógio. Threshold: ±2.5σ</div>
+        </div>
+        <div style="padding:12px;background:var(--bg3);border-radius:var(--radius);border:1px solid var(--border);">
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--teal);margin-bottom:5px;">02 / HEARTBEAT MONITOR</div>
+          <div style="font-size:12px;color:var(--text2);">Timeout de sinal: 30min. Comunicação cifrada AES-256 por SIM M2M.</div>
+        </div>
+        <div style="padding:12px;background:var(--bg3);border-radius:var(--radius);border:1px solid var(--border);">
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--teal);margin-bottom:5px;">03 / HASH DE FIRMWARE</div>
+          <div style="font-size:12px;color:var(--text2);">SHA-256 verificado a cada reinicialização. Assinatura ECDSA do fabricante.</div>
+        </div>
+        <div style="padding:12px;background:var(--bg3);border-radius:var(--radius);border:1px solid var(--border);">
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--teal);margin-bottom:5px;">04 / BALANÇO DE REDE</div>
+          <div style="font-size:12px;color:var(--text2);">Perda não técnica &gt;3% na subestação dispara auditoria automática.</div>
+        </div>
+        <div style="padding:12px;background:var(--bg3);border-radius:var(--radius);border:1px solid var(--border);">
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--teal);margin-bottom:5px;">05 / PULSO NEGATIVO</div>
+          <div style="font-size:12px;color:var(--text2);">Inversão de fases detectada por sinal de pulso reverso no medidor.</div>
+        </div>
+        <div style="padding:12px;background:var(--bg3);border-radius:var(--radius);border:1px solid var(--border);">
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--teal);margin-bottom:5px;">06 / MODELO ML (XGBOOST)</div>
+          <div style="font-size:12px;color:var(--text2);">Score composto em tempo real. Acurácia: 93.4%. Atualizado semanalmente.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL: HISTÓRICO -->
+  <div class="panel" id="panel-historico">
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Consumo mensal — últimos 12 meses (MWh)</div>
+        <div class="chart-box tall">
+          <canvas id="chartMensal" aria-label="Consumo mensal de energia"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Fraudes detectadas por mês</div>
+        <div class="chart-box tall">
+          <canvas id="chartFraudeMes" aria-label="Fraudes detectadas por mês"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Padrão médio por hora do dia (kWh)</div>
+      <div class="chart-box">
+        <canvas id="chartPadrao" aria-label="Padrão médio de consumo por hora"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-text">EnergyGuard v3.2.1 — Build 20250419</div>
+    <div class="footer-text">128 relógios · Criptografia AES-256 · Uptime: 99.97%</div>
+  </footer>
+
+</div>
+
+<script src="main.js"></script>
+</body>
+</html>
